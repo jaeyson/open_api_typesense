@@ -240,6 +240,17 @@ defmodule OpenApiTypesense.Client do
     end
   end
 
+  defp parse_body(_code, {OpenApiTypesense.MultiSearchResult, :t}, body) do
+    case ForkPoison.decode!(body) do
+      %{"results" => _} ->
+        {:ok, ForkPoison.decode!(body, as: %OpenApiTypesense.MultiSearchResult{})}
+
+      %{} ->
+        item = ForkPoison.decode!(body, as: %OpenApiTypesense.MultiSearchResultItem{})
+        {:ok, %OpenApiTypesense.MultiSearchResult{results: [item]}}
+    end
+  end
+
   defp parse_body(_code, {mod, :t}, body) do
     {:ok, ForkPoison.decode!(body, as: mod.__struct__())}
   end

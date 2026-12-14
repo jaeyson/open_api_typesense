@@ -3520,6 +3520,9 @@ components:
     SearchResultHit:
       type: object
       properties:
+        collection:
+          type: string
+          description: Collection name
         highlights:
           type: array
           description: (Deprecated) Contains highlighted portions of the search fields
