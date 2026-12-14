@@ -23,29 +23,30 @@ jobs:
   # - [actions skip]
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: review
 
     env:
       MIX_ENV: test
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LATEST_TYPESENSE: '30.1'
+      LINT: false
 
     strategy:
       matrix:
         include:
-        - typesense: '30.1'
+        - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '25'
           elixir: '1.15'
-          lint: false
-        - typesense: '30.1'
+          lint: ${{ env.LINT }}
+        - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '28'
           elixir: '1.18'
-          lint: true
+          lint: ${{ env.LINT }}
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        uses: actions/checkout@v7.0.0
 
       - name: Check for misspellings
         uses: codespell-project/actions-codespell@8f01853be192eb0f849a5c7d721450e7a467c579
@@ -86,13 +87,13 @@ jobs:
           echo "Typesense healthcheck elapsed: ${elapsed}s"
 
       - name: Setup Elixir/OTP
-        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93
+        uses: erlef/setup-beam@v1.24.1
         with:
           otp-version: ${{matrix.otp}}
           elixir-version: ${{matrix.elixir}}
 
       - name: Cache typesense-data
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        uses: actions/cache@v6.1.0
         with:
           path: |
             typesense-data
@@ -102,7 +103,7 @@ jobs:
 
       - name: Restore cache
         id: cache_restore
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        uses: actions/cache/restore@v6.1.0
         if: ${{ matrix.lint }}
         with:
           path: |
@@ -156,7 +157,7 @@ jobs:
 
       - name: Save cache
         id: cache_save
-        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        uses: actions/cache/save@v6.1.0
         if: ${{ matrix.lint }}
         with:
           path: |

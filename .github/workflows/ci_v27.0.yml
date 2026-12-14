@@ -30,26 +30,27 @@ jobs:
       MIX_ENV: test
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LATEST_TYPESENSE: '27.0'
+      LINT: false
 
     strategy:
       matrix:
         include:
-        - typesense: '27.0'
+        - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '25'
           elixir: '1.15'
-          lint: false
-        - typesense: '27.0'
+          lint: ${{ env.LINT }}
+        - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '27'
           elixir: '1.18'
-          lint: false
-        - typesense: '27.0'
+          lint: ${{ env.LINT }}
+        - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '28'
           elixir: '1.19'
-          lint: false
+          lint: ${{ env.LINT }}
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@7
+        uses: actions/checkout@v7.0.0
 
       - name: Check for misspellings
         uses: codespell-project/actions-codespell@8f01853be192eb0f849a5c7d721450e7a467c579
@@ -90,13 +91,13 @@ jobs:
           echo "Typesense healthcheck elapsed: ${elapsed}s"
 
       - name: Setup Elixir/OTP
-        uses: erlef/setup-beam@v1
+        uses: erlef/setup-beam@v1.24.1
         with:
           otp-version: ${{matrix.otp}}
           elixir-version: ${{matrix.elixir}}
 
       - name: Cache dependencies/builds
-        uses: actions/cache@6
+        uses: actions/cache@v6.1.0
         with:
           path: |
             deps
