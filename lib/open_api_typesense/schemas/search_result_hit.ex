@@ -5,7 +5,7 @@ defmodule OpenApiTypesense.SearchResultHit do
   use OpenApiTypesense.Encoder
 
   @type t :: %__MODULE__{
-          collection: String.t(),
+          collection: String.t() | nil,
           document: map,
           geo_distance_meters: map,
           highlight: map,

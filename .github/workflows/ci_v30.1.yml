@@ -30,7 +30,6 @@ jobs:
       MIX_ENV: test
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LATEST_TYPESENSE: '30.1'
-      LINT: false
 
     strategy:
       matrix:
@@ -38,11 +37,11 @@ jobs:
         - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '25'
           elixir: '1.15'
-          lint: ${{ env.LINT }}
+          lint: false
         - typesense: ${{ env.LATEST_TYPESENSE }}
           otp: '28'
           elixir: '1.18'
-          lint: ${{ env.LINT }}
+          lint: true
 
     steps:
       - name: Checkout repo
