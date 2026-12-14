@@ -23,7 +23,7 @@ jobs:
   # - [actions skip]
 
   test:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     environment: review
 
     env:
