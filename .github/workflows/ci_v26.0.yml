@@ -49,7 +49,7 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@7
+        uses: actions/checkout@v7.0.0
 
       - name: Check for misspellings
         uses: codespell-project/actions-codespell@8f01853be192eb0f849a5c7d721450e7a467c579
@@ -90,13 +90,13 @@ jobs:
           echo "Typesense healthcheck elapsed: ${elapsed}s"
 
       - name: Setup Elixir/OTP
-        uses: erlef/setup-beam@v1
+        uses: erlef/setup-beam@v1.24.1
         with:
           otp-version: ${{matrix.otp}}
           elixir-version: ${{matrix.elixir}}
 
       - name: Cache dependencies/builds
-        uses: actions/cache@6
+        uses: actions/cache@v6.1.0
         with:
           path: |
             deps
