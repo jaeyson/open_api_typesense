@@ -222,11 +222,9 @@ defmodule OpenApiTypesense.Client do
     {:ok, Jason.decode!(body, keys: :atoms)}
   end
 
-  defp parse_body(_code, {:union, types}, body) do
+  defp parse_body(_code, {:union, [{mod, _t} | _rest]}, body) do
     case ForkPoison.decode!(body) do
       list when is_list(list) ->
-        [{mod, _t} | _rest] = types
-
         Enum.map(list, fn el ->
           case ForkPoison.decode(el, as: mod.__struct__()) do
             {:ok, result} ->
@@ -238,10 +236,30 @@ defmodule OpenApiTypesense.Client do
         end)
 
       map when is_map(map) ->
-        mod = pick_union_struct(map, types)
         {:ok, ForkPoison.decode!(body, as: mod.__struct__())}
     end
   end
+  
+  # defp parse_body(_code, {:union, types}, body) do
+  #   case ForkPoison.decode!(body) do
+  #     list when is_list(list) ->
+  #       [{mod, _t} | _rest] = types
+
+  #       Enum.map(list, fn el ->
+  #         case ForkPoison.decode(el, as: mod.__struct__()) do
+  #           {:ok, result} ->
+  #             {:ok, result}
+
+  #           _ ->
+  #             {:ok, el}
+  #         end
+  #       end)
+
+  #     map when is_map(map) ->
+  #       mod = pick_union_struct(map, types)
+  #       {:ok, ForkPoison.decode!(body, as: mod.__struct__())}
+  #   end
+  # end
 
   defp parse_body(_code, {OpenApiTypesense.MultiSearchResult, :t}, body) do
     case ForkPoison.decode!(body) do
@@ -262,28 +280,28 @@ defmodule OpenApiTypesense.Client do
     {:ok, ForkPoison.decode!(body)}
   end
 
-  defp pick_union_struct(map, types) do
-    candidates =
-      Enum.flat_map(types, fn
-        {mod, _t} when is_atom(mod) -> [mod]
-        _ -> []
-      end)
+  # defp pick_union_struct(map, types) do
+  #   candidates =
+  #     Enum.flat_map(types, fn
+  #       {mod, _t} when is_atom(mod) -> [mod]
+  #       _ -> []
+  #     end)
 
-    case candidates do
-      [single] ->
-        single
+  #   case candidates do
+  #     [single] ->
+  #       single
 
-      multiple ->
-        map_keys = map |> Map.keys() |> MapSet.new()
+  #     multiple ->
+  #       map_keys = map |> Map.keys() |> MapSet.new()
 
-        Enum.max_by(multiple, fn mod ->
-          mod.__fields__()
-          |> Keyword.keys()
-          |> Enum.map(&Atom.to_string/1)
-          |> MapSet.new()
-          |> MapSet.intersection(map_keys)
-          |> MapSet.size()
-        end)
-    end
-  end
+  #       Enum.max_by(multiple, fn mod ->
+  #         mod.__fields__()
+  #         |> Keyword.keys()
+  #         |> Enum.map(&Atom.to_string/1)
+  #         |> MapSet.new()
+  #         |> MapSet.intersection(map_keys)
+  #         |> MapSet.size()
+  #       end)
+  #   end
+  # end
 end
