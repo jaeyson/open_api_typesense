@@ -45,7 +45,7 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
 
       - name: Check for misspellings
         uses: codespell-project/actions-codespell@8f01853be192eb0f849a5c7d721450e7a467c579
