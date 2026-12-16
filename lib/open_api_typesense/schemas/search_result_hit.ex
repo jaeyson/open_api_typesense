@@ -5,6 +5,7 @@ defmodule OpenApiTypesense.SearchResultHit do
   use OpenApiTypesense.Encoder
 
   @type t :: %__MODULE__{
+          collection: String.t() | nil,
           document: map,
           geo_distance_meters: map,
           highlight: map,
@@ -17,6 +18,7 @@ defmodule OpenApiTypesense.SearchResultHit do
         }
 
   defstruct [
+    :collection,
     :document,
     :geo_distance_meters,
     :highlight,
@@ -70,6 +72,7 @@ defmodule OpenApiTypesense.SearchResultHit do
 
   def __fields__(:t) do
     [
+      collection: :string,
       document: :map,
       geo_distance_meters: :map,
       highlight: :map,
